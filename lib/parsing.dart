@@ -16,6 +16,10 @@ class UuidParsing {
   static const bool _isJs = identical(0, 0.0);
 
   /// Convert Hex String to Uint8List
+  ///
+  /// Throws [ArgumentError] if the length is odd and [FormatException] if the
+  /// string contains anything other than hexadecimal digits (signs and
+  /// whitespace are rejected).
   static Uint8List parseHexToBytes(String hex) {
     if (hex.length % 2 != 0) {
       throw ArgumentError('Invalid hex string');
@@ -26,7 +30,12 @@ class UuidParsing {
 
     var bytes = Uint8List(hex.length ~/ 2);
     for (var i = 0; i < hex.length; i += 2) {
-      bytes[i ~/ 2] = int.parse(hex.substring(i, i + 2), radix: 16);
+      final hi = _hexValue(hex.codeUnitAt(i));
+      final lo = _hexValue(hex.codeUnitAt(i + 1));
+      if (hi < 0 || lo < 0) {
+        throw FormatException('Invalid hex string', hex, hi < 0 ? i : i + 1);
+      }
+      bytes[i ~/ 2] = (hi << 4) | lo;
     }
     return bytes;
   }
