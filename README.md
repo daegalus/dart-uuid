@@ -29,7 +29,7 @@ Features:
 
 ```yaml
 dependencies:
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 ```
 
 ```dart
