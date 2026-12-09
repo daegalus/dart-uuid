@@ -54,8 +54,8 @@
 
     <section class="multi-line-signature">
       
-<span class="returntype"><a href="https://api.dart.dev/stable/3.12.2/dart-typed_data/Uint8List-class.html">Uint8List</a></span>
-<span class="name ">parseHexToBytes</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="parseHexToBytes-param-hex"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.12.2/dart-core/String-class.html">String</a></span> <span class="parameter-name">hex</span></span></li>
+<span class="returntype"><a href="https://api.dart.dev/stable/3.14.2/dart-typed_data/Uint8List-class.html">Uint8List</a></span>
+<span class="name ">parseHexToBytes</span>(<wbr><ol class="parameter-list single-line"> <li><span class="parameter" id="parseHexToBytes-param-hex"><span class="type-annotation"><a href="https://api.dart.dev/stable/3.14.2/dart-core/String-class.html">String</a></span> <span class="parameter-name">hex</span></span></li>
 </ol>)
 
       
@@ -64,6 +64,9 @@
     
 <section class="desc markdown">
   <p>Convert Hex String to Uint8List</p>
+<p>Throws <a href="https://api.dart.dev/stable/3.14.2/dart-core/ArgumentError-class.html">ArgumentError</a> if the length is odd and <a href="https://api.dart.dev/stable/3.14.2/dart-core/FormatException-class.html">FormatException</a> if the
+string contains anything other than hexadecimal digits (signs and
+whitespace are rejected).</p>
 </section>
 
 
@@ -80,7 +83,12 @@
 
   var bytes = Uint8List(hex.length ~&#47; 2);
   for (var i = 0; i &lt; hex.length; i += 2) {
-    bytes[i ~&#47; 2] = int.parse(hex.substring(i, i + 2), radix: 16);
+    final hi = _hexValue(hex.codeUnitAt(i));
+    final lo = _hexValue(hex.codeUnitAt(i + 1));
+    if (hi &lt; 0 || lo &lt; 0) {
+      throw FormatException(&#39;Invalid hex string&#39;, hex, hi &lt; 0 ? i : i + 1);
+    }
+    bytes[i ~&#47; 2] = (hi &lt;&lt; 4) | lo;
   }
   return bytes;
 }</code></pre>
@@ -111,7 +119,7 @@
 <footer>
   <span class="no-break">
     uuid
-      4.6.0
+      4.7.0
   </span>
   
 </footer>

@@ -51,6 +51,7 @@
 <ul>
 <li>Generate RFC4122 version 1, version 4, or version 5 UUIDs</li>
 <li>Supports RFC9562 version 6, version 7, and version 8</li>
+<li>Optional monotonic version 7 generator</li>
 <li>Runs in web, server, and flutter</li>
 <li>Cryptographically strong random number generation on all platforms</li>
 <li>Validate and parse generic 128-bit hexadecimal values without enforcing UUID version or variant bits</li>
@@ -62,11 +63,11 @@
 <li>Open a command line and cd to your projects root folder</li>
 <li>In your pubspec, add an entry for dart-uuid to your dependencies (example below)</li>
 <li>pub install</li>
-<li>If you wish to run tests, go into packages/dart-uuid/ and run 'dart test/uuid_test.dart'</li>
+<li>If you wish to run tests, go into packages/dart-uuid/ and run 'dart test'</li>
 </ol>
 <h3 id="pubspec">Pubspec</h3>
 <pre class="language-yaml"><code class="language-yaml">dependencies:
-  uuid: ^4.6.0
+  uuid: ^4.7.0
 </code></pre>
 <pre class="language-dart"><code class="language-dart">import 'package:uuid/uuid.dart';
 
@@ -80,7 +81,7 @@ uuid.v1(); // -&gt; '6c84fb90-12c4-11e1-840d-7b25c5ee775a'
 uuid.v4(); // -&gt; '110ec58a-a0f2-4ac4-8393-c866d813b8d1'
 
 // Generate a v5 (namespace-name-sha1-based) id
-uuid.v5(Uuid.NAMESPACE_URL, 'www.google.com'); // -&gt; 'c74a196f-f19d-5ea9-bffd-a2742432fc9c'
+uuid.v5(Namespace.url.value, 'www.google.com'); // -&gt; 'c74a196f-f19d-5ea9-bffd-a2742432fc9c'
 </code></pre>
 <h3 id="structural-128-bit-parsing">Structural 128-bit parsing</h3>
 <p>Use the explicit format APIs when the input must be a 128-bit hexadecimal
@@ -93,6 +94,38 @@ Uuid.parseHex128(value); // 16 bytes
 const withoutDashes = '019f13f553cbb219ca3e4b569376f32b';
 Uuid.parseHex128(withoutDashes, noDashes: true); // 16 bytes
 </code></pre>
+<h3 id="monotonic-v7">Monotonic v7</h3>
+<p><code>uuid.v7()</code> fills everything after the millisecond timestamp with random bits,
+so ids created in the same millisecond have no defined order. <code>UuidV7Monotonic</code>
+replaces the most significant of those random bits with a 16-bit counter
+(RFC 9562 §6.2, Method 1), so ids from one generator sort in creation order
+under an ordinary string comparison (or byte comparison if parsed).</p>
+<pre class="language-dart"><code class="language-dart">import 'package:uuid/uuid.dart';
+import 'package:uuid/v7monotonic.dart';
+
+// Plain v7, both created in the same millisecond. Creation order and sort
+// order happen to disagree.
+const uuid = Uuid();
+uuid.v7(); // -&gt; '019fcd85-9fac-7f64-8711-97a4665f1adc'
+uuid.v7(); // -&gt; '019fcd85-9fac-715d-80d0-556404fa23ea'
+
+// Monotonic, also within one millisecond. The counter defines the order.
+final generator = UuidV7Monotonic();
+generator.generate(); // -&gt; '019fcd85-9fb3-7488-a625-f7a830c2dcf7'
+generator.generate(); // -&gt; '019fcd85-9fb3-7488-a87c-0c31456d733b'
+</code></pre>
+<p>Import the generator directly; it is not exported from <code>uuid.dart</code>.</p>
+<p>Some limits of the monotonic generator:</p>
+<ol>
+<li>Ordering only holds within one generator instance. v7 cannot order
+concurrent generators against each other without shared state.</li>
+<li>Ids strictly increase unless the clock moves backward by more than 10
+seconds, which resets ordering to the new clock reading. Ids stay unique
+across the reset.</li>
+<li>Ids are not secret tokens. The counter increments by exactly +1 within a
+millisecond, so an observer holding one id can predict the next. Use v4
+if unguessability matters.</li>
+</ol>
 <h2 id="documentation">Documentation</h2>
 <p>For documentation, please visit the <a href="https://daegalus.github.io/dart-uuid/index.html">Documentation</a> page. Examples are included for most functions and classes.</p>
 <p>For more complex examples and other usages, please look at the <a href="test/uuid_test.dart">tests</a>.</p>
@@ -188,6 +221,13 @@ Uuid.parseHex128(withoutDashes, noDashes: true); // 16 bytes
 <dd>
 </dd>
 
+          <dt id="v7monotonic">
+  <span class="name"><a href="v7monotonic/">v7monotonic</a></span> 
+
+</dt>
+<dd>
+</dd>
+
           <dt id="v8">
   <span class="name"><a href="v8/">v8</a></span> 
 
@@ -238,6 +278,7 @@ Uuid.parseHex128(withoutDashes, noDashes: true); // 16 bytes
       <li><a href="v5/">v5</a></li>
       <li><a href="v6/">v6</a></li>
       <li><a href="v7/">v7</a></li>
+      <li><a href="v7monotonic/">v7monotonic</a></li>
       <li><a href="v8/">v8</a></li>
       <li><a href="v8generic/">v8generic</a></li>
       <li><a href="validation/">validation</a></li>
@@ -250,7 +291,7 @@ Uuid.parseHex128(withoutDashes, noDashes: true); // 16 bytes
 <footer>
   <span class="no-break">
     uuid
-      4.6.0
+      4.7.0
   </span>
   
 </footer>
