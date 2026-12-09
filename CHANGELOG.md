@@ -1,5 +1,11 @@
 # Changelog
 
+v4.7.0
+
+* Add a monotonic UUIDv7 generator (thanks @davidlrichmond)
+* Speed up parse, unparse and CryptoRNG (thanks @YeungKC)
+* Reject signs and whitespace in UuidParsing.parseHexToBytes (thanks @amalsaidov)
+
 v4.6.0
 
 * Add explicit 128-bit hexadecimal format validators: `Uuid.isValidUUIDFormat(...)`, `UuidValue.validateFormat()`, `UuidValidation.isValidUUIDFormat(...)`, and `UuidValidation.isValidFormatOrThrow(...)`. (thanks @DPDmancul)
