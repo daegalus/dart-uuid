@@ -142,7 +142,8 @@ class UuidValue {
   int get hashCode => uuid.hashCode;
 
   // version gets the version of the UUID
-  int get version => int.parse(String.fromCharCode(uuid.codeUnitAt(14)));
+  int get version =>
+      int.parse(String.fromCharCode(uuid.codeUnitAt(14)), radix: 16);
 
   // Unimplemented
   int get time => -1;

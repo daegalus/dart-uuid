@@ -677,6 +677,27 @@ void main() {
       const uuidval = UuidValue.fromNamespace(Namespace.url);
       expect(uuidval.uuid, Namespace.url.value);
     });
+
+    test('version getter reads the version nibble as hex', () {
+      // Regression: `version` parsed the nibble with `int.parse` and no radix,
+      // so any UUID whose version nibble is a-f (e.g. the MAX UUID) threw a
+      // FormatException instead of returning the version. That also made
+      // isV1()..isV8() throw on those values instead of returning false.
+      final maxValue = UuidValue.fromNamespace(Namespace.max);
+      expect(maxValue.version, 15);
+      expect(maxValue.isV1, false);
+      expect(maxValue.isV4, false);
+      expect(maxValue.isV8, false);
+
+      final nilValue = UuidValue.fromNamespace(Namespace.nil);
+      expect(nilValue.version, 0);
+
+      final v4Value = UuidValue.fromString(
+        '87cd4eb3-cb88-449b-a1da-e468fd829310',
+      );
+      expect(v4Value.version, 4);
+      expect(v4Value.isV4, true);
+    });
   });
 
   group('[Validation Test]', () {
