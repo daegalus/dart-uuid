@@ -83,15 +83,20 @@ class UuidV1 {
     // Per 4.1.4 - Convert from unix epoch to Gregorian epoch
     mSecs += 12219292800000;
 
+    // The 60-bit timestamp is mSecs * 10000 + nSecs. It is built from two
+    // parts so that every intermediate value also fits in a JS number.
+    var tLow = (mSecs & 0xfffffff) * 10000 + nSecs;
+
     // time Low
-    var tl = ((mSecs & 0xfffffff) * 10000 + nSecs) % 0x100000000;
+    var tl = tLow % 0x100000000;
     buf[i++] = tl >> 24 & 0xff;
     buf[i++] = tl >> 16 & 0xff;
     buf[i++] = tl >> 8 & 0xff;
     buf[i++] = tl & 0xff;
 
-    // time mid
-    var tmh = (mSecs / 0x100000000 * 10000).floor() & 0xfffffff;
+    // time mid. 0x10000000 * 10000 == 625 * 0x100000000, so the high 32 bits
+    // are (mSecs >> 28) * 625 plus the carry out of the low 32 bits.
+    var tmh = ((mSecs ~/ 0x10000000) * 625 + tLow ~/ 0x100000000) & 0xfffffff;
     buf[i++] = tmh >> 8 & 0xff;
     buf[i++] = tmh & 0xff;
 
