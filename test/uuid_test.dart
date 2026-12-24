@@ -75,6 +75,26 @@ void main() {
       expect(dt, equals(1));
     });
 
+    test('Carry from time_low into time_mid is kept', () {
+      // At this mSecs, mSecs * 10000 + 16 (Gregorian epoch) is a multiple of
+      // 2^32, so nSecs 16 wraps time_low to 0 and must bump time_mid.
+      const mSecs = 1797954022767;
+      final options = {
+        'mSecs': mSecs,
+        'clockSeq': 0x1234,
+        'node': [0x01, 0x02, 0x03, 0x04, 0x05, 0x06],
+      };
+
+      expect(
+        uuid.v1(options: {...options, 'nSecs': 15}),
+        equals('ffffffff-fe1d-11f1-9234-010203040506'),
+      );
+      expect(
+        uuid.v1(options: {...options, 'nSecs': 16}),
+        equals('00000000-fe1e-11f1-9234-010203040506'),
+      );
+    });
+
     test('Generate lots of codes to see if we get v1 collisions.', () {
       var uuids = <dynamic>{};
       var collisions = 0;
